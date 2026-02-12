@@ -26,7 +26,7 @@ DOMINIOSORTuID     //Reino predeterminado
 MV3WSTuID          //Servidores de Kerberos para su reino
 MV3WSTuID          //Servidor administrativo para su reino
 
-sudo nano /etc/netplan/01-netcfg.yaml
+sudo nano /etc/netplan/01-network-manager-all.yaml
                       
 
 sudo apt install openssh-server
@@ -49,7 +49,7 @@ sudo mv /etc/krb5.conf /etc/krb5.conf.default
 sudo nano /etc/krb5.conf
 
 [libdefaults]
-default_realm = SOMEBOOKS.LOCAL
+default_realm = DOMINIOSORTuID.com
 rdns = no
 dns_lookup_kdc = true
 dns_lookup_realm = true
