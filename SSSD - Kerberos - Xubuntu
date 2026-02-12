@@ -1,0 +1,119 @@
+network:
+  version: 2
+#  renderer: NetworkManager
+  ethernets:
+    enp0s3:
+      dhcp4: true
+    enp0s8:
+      dhcp4: no
+      addresses:
+        - 10.10.TuID.104/8
+      nameservers:
+        search: [dominiosorTuID.com]
+        addresses: [10.10.TuID.99, 8.8.8.8]
+
+sudo netplan apply
+
+chmod 0600 /etc/netplan/01-network-manager-all.yaml
+
+ip a
+ip route show
+resolvectl status
+
+sudo apt install sssd heimdal-clients msktutil
+
+DOMINIOSORTuID     //Reino predeterminado
+MV3WSTuID          //Servidores de Kerberos para su reino
+MV3WSTuID          //Servidor administrativo para su reino
+
+sudo nano /etc/netplan/01-netcfg.yaml
+                      
+
+sudo apt install openssh-server
+sudo apt install qutebrowser
+sudo apt install libssl-dev libpam0g-dev
+
+timdatectl    //Comprobamos la hora de nuestro equipo Linux
+Get-Date      //Comprobamos la hora de nuestro equipo Windows Servidor
+
+
+sudo nano /etc/hosts
+10.10.TuID.99     mv3wsTuID mv3wsTuID.dominiosorTuID.com
+ping mv3wsTuID
+
+sudo apt update && sudo apt upgrade
+
+sudo apt install sssd heimdal-clients msktutil
+sudo mv /etc/krb5.conf /etc/krb5.conf.default
+
+sudo nano /etc/krb5.conf
+
+[libdefaults]
+default_realm = SOMEBOOKS.LOCAL
+rdns = no
+dns_lookup_kdc = true
+dns_lookup_realm = true
+
+[realms]
+DOMINIOSORTuID.com = {
+kdc = mv3wsTuID.dominiosorTuID.com
+admin_server = mv3wsTuID.dominiosorTuID.com
+}
+
+kinit administrador
+
+klist
+
+msktutil -N -c -b 'CN=COMPUTERS' -s MV4X24TuID/MV4X24TuID.dominiosorTuID.com -k my-keytab.keytab --computer-name MV4X24TuID --upn MV4X24TuID$ --server MV3WSTuID.dominiosorTuID.com --user-creds-only
+
+msktutil -N -c -b 'CN=COMPUTERS' -s MV4X24TuID/MV4X24TuID -k my-keytab.keytab --computer-name MV4X24TuID --upn MV4X24TuID$ --server MV3WSTuID.dominiosorTuID.com --user-creds-only
+
+kdestroy
+
+sudo mv my-keytab.keytab /etc/sssd/my-keytab.keytab
+sudo nano /etc/sssd/sssd.conf
+
+[sssd]
+services = nss, pam
+config_file_version = 2
+domains = dominiosorTuID.com
+
+[nss]
+entry_negative_timeout = 0
+#debug_level = 5
+
+[pam]
+#debug_level = 5
+
+[domain/dominiosorTuID.com]
+#debug_level = 10
+enumerate = false
+id_provider = ad
+auth_provider = ad
+chpass_provider = ad
+access_provider = ad
+dyndns_update = false
+ad_hostname = MV4X24TuID.dominiosorTuID.com
+ad_server = MV3WSTuID.dominiosorTuID.com
+ad_domain = dominiosorTuID.com
+ldap_schema = ad
+ldap_id_mapping = true
+fallback_homedir = /home/%u
+default_shell = /bin/bash
+ldap_sasl_mech = gssapi
+ldap_sasl_authid = MV4X24TuID$
+krb5_keytab = /etc/sssd/my-keytab.keytab
+ldap_krb5_init_creds = true
+
+
+sudo chmod 0600 /etc/sssd/sssd.conf
+sudo ls -al /etc/sssd
+
+sudo nano /etc/pam.d/common-session
+session required pam_mkhomedir.so skel=/etc/skel umask=0077          //Escribimos esta línea dentro del fichero debajo de la línea session required        pam_unix.so
+
+sudo systemctl restart sssd
+
+sudo adduser administrador sudo
+su -l administrador
+sudo reboot
